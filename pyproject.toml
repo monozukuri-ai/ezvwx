@@ -1,0 +1,36 @@
+[build-system]
+requires = ["maturin>=1.13,<2"]
+build-backend = "maturin"
+
+[project]
+name = "ezvwx"
+dynamic = ["version"]
+description = "Read 2D geometry from Vectorworks drawing files with a native Rust reader"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.txt"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Repository = "https://github.com/monozukuri-ai/ezvwx"
+Issues = "https://github.com/monozukuri-ai/ezvwx/issues"
+
+[project.optional-dependencies]
+cad2d = ["cad2d-ir>=0.19.1,<0.26", "ezdxf>=1.4,<2"]
+
+[tool.maturin]
+manifest-path = "crates/ezvwx-python/Cargo.toml"
+module-name = "ezvwx._core"
+python-source = "src"
+include = [{ path = "tests/python/*.py", format = "sdist" }]
+exclude = [".internal/**", ".agents/**", ".aws/**", ".codex/**", "corpus/**", "**/__pycache__/**"]
+
+[tool.maturin.sbom]
+# Ship the dependency notices without embedding local build paths.
+rust = false

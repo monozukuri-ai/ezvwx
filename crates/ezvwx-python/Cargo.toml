@@ -1,0 +1,18 @@
+[package]
+name = "ezvwx-python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Python bindings for the ezvwx drawing reader"
+publish = false
+include = ["/src/**/*.rs"]
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+ezvwx-core = { path = "../ezvwx-core" }
+pyo3 = { version = "0.29", features = ["abi3-py310"] }

@@ -1,0 +1,16 @@
+[package]
+name = "ezvwx-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Read 2D geometry, design layers and sheets from Vectorworks VWX drawings"
+readme = "README.md"
+include = ["/src/**/*.rs", "/tests/*.rs", "/README.md", "/LICENSE", "/THIRD_PARTY_NOTICES.txt"]
+
+[dependencies]
+encoding_rs = "0.8.35"
+sha2 = "0.10"
+snap = "1.1.1"
+thiserror = "2"
