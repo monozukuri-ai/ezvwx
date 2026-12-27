@@ -158,6 +158,40 @@ def _insert(obj: Container, name: str) -> EntityData:
     }
 
 
+class _Notes:
+    """One warning per code, layer and record type, with its number of occurrences."""
+
+    def __init__(self, diagnostics: list[ImportDiagnostic]):
+        self.diagnostics = diagnostics
+        self.seen: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+    def __bool__(self) -> bool:
+        return bool(self.seen)
+
+    def warn(self, obj: Entity | Container, code: str, message: str) -> None:
+        key = (code, obj.layer_id, obj.type_code)
+        if key not in self.seen:
+            details = {
+                "layer_id": obj.layer_id,
+                "path": obj.path,
+                "stream_offset": obj.offset,
+                "count": 0,
+            }
+            self.seen[key] = details
+            self.diagnostics.append(
+                ImportDiagnostic(
+                    code=f"vwx.{code}",
+                    severity="warning",
+                    message=message,
+                    source_id=str(obj.id),
+                    source_kind=str(obj.type_code),
+                    action="approximated",
+                    details=details,
+                )
+            )
+        self.seen[key]["count"] += 1
+
+
 class _Adapter:
     def __init__(
         self,
@@ -193,32 +227,12 @@ class _Adapter:
         for sheet, _ in selection.paper:
             self.tables["layers"][self.labels[sheet.id]] = {"visible": True}
         self.diagnostics = _diagnostics(plan)
-        self.notes: dict[tuple[str, int, int], dict[str, Any]] = {}
+        self.notes = _Notes(self.diagnostics)
+        # The style resolver keeps this callback. It belongs to the notes and
+        # not to the adapter, so the two do not hold each other alive.
+        self.warn = self.notes.warn
         self.paint = Paint(doc, self.tables, self.layers, self.blocks, self.warn)
         self.visits: Counter[int] = Counter()
-
-    def warn(self, obj: Entity | Container, code: str, message: str) -> None:
-        key = (code, obj.layer_id, obj.type_code)
-        if key not in self.notes:
-            details = {
-                "layer_id": obj.layer_id,
-                "path": obj.path,
-                "stream_offset": obj.offset,
-                "count": 0,
-            }
-            self.notes[key] = details
-            self.diagnostics.append(
-                ImportDiagnostic(
-                    code=f"vwx.{code}",
-                    severity="warning",
-                    message=message,
-                    source_id=str(obj.id),
-                    source_kind=str(obj.type_code),
-                    action="approximated",
-                    details=details,
-                )
-            )
-        self.notes[key]["count"] += 1
 
     def layer_name(self, obj: Entity | Container) -> str:
         mask = self.selection.masks.get(tuple(obj.path))
